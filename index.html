@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You 💝</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #ffe6eb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #5c3a4d;
+        }
+
+        /* Password Overlay */
+        #passwordOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 230, 235, 1); z-index: 100000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-box {
+            background: white; padding: 40px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(184, 92, 122, 0.2); text-align: center;
+            max-width: 90%; width: 350px;
+        }
+
+        .login-box h2 {
+            font-family: 'Dancing Script', cursive; color: #d63384;
+            margin-bottom: 20px; font-size: 2rem;
+        }
+
+        .pass-input {
+            padding: 12px 15px; border: 2px solid #ffd1dc; border-radius: 10px;
+            width: 100%; font-size: 1.1rem; margin-bottom: 15px; outline: none; text-align: center;
+        }
+
+        /* App Container */
+        .app-container {
+            width: 100%; max-width: 420px; height: 100vh; max-height: 800px;
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px);
+            box-shadow: 0 10px 40px rgba(184, 92, 122, 0.15); position: relative;
+            z-index: 10; overflow: hidden; display: flex; flex-direction: column;
+            opacity: 0; transition: opacity 0.5s ease;
+        }
+
+        @media (min-width: 450px) {
+            .app-container { height: 85vh; border-radius: 30px; border: 4px solid rgba(255,255,255,0.8); }
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 4px; background: linear-gradient(90deg, #ff9eb8, #ff758c);
+            width: 0%; transition: width 0.5s ease;
+        }
+
+        /* Slides */
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding: 20px 30px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; opacity: 0;
+            pointer-events: none; transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform: translateY(30px) scale(0.95);
+        }
+
+        .slide.active { opacity: 1; pointer-events: all; transform: translateY(0) scale(1); }
+        .slide.prev { transform: translateY(-30px) scale(0.95); opacity: 0; }
+
+        /* Typography */
+        h1, h2 {
+            font-family: 'Dancing Script', cursive; color: #d63384;
+            text-align: center; line-height: 1.2; margin-bottom: 20px; font-size: 2.2rem;
+        }
+
+        .sparkle-text { display: inline-block; animation: sparkle 2s ease-in-out infinite; }
+        @keyframes sparkle {
+            0%, 100% { text-shadow: 0 0 10px rgba(214, 51, 132, 0.5); transform: scale(1); }
+            50% { text-shadow: 0 0 20px rgba(214, 51, 132, 0.8), 0 0 30px rgba(255, 117, 140, 0.6); transform: scale(1.05); }
+        }
+
+        p {
+            font-size: 1.1rem; line-height: 1.6; text-align: center;
+            color: #664d5e; margin-bottom: 20px;
+        }
+
+        /* Image Containers */
+        .img-box {
+            width: 100%; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); background: #fff;
+            margin-bottom: 20px; position: relative;
+        }
+
+        .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        /* Page 1: Bubu Dudu */
+        .intro-gif { height: 250px; border: 5px solid #fff; }
+
+        /* Page 2: Note Card */
+        .note-card {
+            background: #fff; padding: 25px; border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08); transform: rotate(-1deg);
+            position: relative; border: 1px solid #f0f0f0; margin: 10px 0 25px 0;
+        }
+        .pin { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 2rem; color: #ff758c; }
+        .note-text { font-family: 'Indie Flower', cursive; text-align: left; font-size: 1.05rem; margin: 0; color: #4a4a4a; line-height: 1.5; }
+
+        /* Page 3: Collage */
+        .collage-wrapper {
+            width: 300px; height: 300px; position: relative; margin: 15px auto 25px auto;
+        }
+        .photo-stack {
+            position: absolute; background: #fff; padding: 4px; border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: scale(0) rotate(0deg); opacity: 0;
+        }
+        .photo-stack.show { transform: scale(1) rotate(var(--r)) translate(var(--tx), var(--ty)); opacity: 1; }
+        .photo-stack img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+        .ps1 { width: 120px; height: 120px; top: 5px; left: 5px; --r: -6deg; z-index: 1; }
+        .ps2 { width: 120px; height: 120px; top: 5px; right: 5px; --r: 6deg; z-index: 2; }
+        .ps3 { width: 120px; height: 120px; bottom: 5px; left: 5px; --r: 4deg; z-index: 3; }
+        .ps4 { width: 120px; height: 120px; bottom: 5px; right: 5px; --r: -4deg; z-index: 4; }
+        .ps5 { width: 130px; height: 130px; top: 50%; left: 50%; --r: 0deg; --tx: -50%; --ty: -50%; z-index: 10; padding: 3px; border: 4px solid #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.25); animation: heartBeat 2s ease-in-out infinite; }
+        @keyframes heartBeat { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } }
+
+        /* Page 4: Interactive Final Page */
+        .guitar-scene { height: 280px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); border: 4px solid #fff; transition: all 0.3s ease; }
+        .buttons-row { display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
+
+        /* Rejection Screen */
+        .rejection-screen {
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; animation: shakeScreen 0.5s ease;
+        }
+        .rejection-screen.show { display: flex; }
+        @keyframes shakeScreen { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        .rejection-gif {
+            width: 250px; height: 250px; border-radius: 20px; margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); object-fit: contain;
+            background: #fff;
+        }
+
+        .rejection-text { font-size: 2rem; color: #d63384; font-weight: bold; margin-bottom: 15px; animation: bounce 1s ease-in-out infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%); color: white; border: none;
+            padding: 14px 40px; font-size: 1.1rem; border-radius: 50px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 117, 140, 0.4); transition: all 0.3s ease;
+            position: relative; overflow: hidden; margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(255, 117, 140, 0.5); }
+        .btn-yes { background: linear-gradient(135deg, #4ade80, #22c55e) !important; animation: pulse-yes 2s infinite; }
+        @keyframes pulse-yes { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .btn-no { background: linear-gradient(135deg, #ff6b6b, #ee5a6f) !important; }
+        .btn-try-again { background: linear-gradient(135deg, #fbbf24, #f59e0b) !important; }
+
+        /* Music Toggle */
+        .music-btn {
+            position: absolute; top: 20px; right: 20px; width: 44px; height: 44px;
+            background: rgba(255,255,255,0.9); border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; font-size: 1.2rem;
+        }
+        .music-btn.playing { background: #ff758c; color: white; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 117, 140, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 117, 140, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 117, 140, 0); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="floatingHearts" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none;"></div>
+
+    <!-- PASSWORD OVERLAY -->
+    <div id="passwordOverlay">
+        <div class="login-box">
+            <h2>Welcome ❤️</h2>
+            <p style="margin-bottom: 20px; font-size: 1rem;">This page is protected.</p>
+            <input type="text" id="passwordInput" class="pass-input" placeholder="Enter Password">
+            <button class="btn" id="loginBtn" onclick="checkPassword()" style="width: 100%; margin-top: 10px; padding: 12px;">Open 🔓</button>
+            <p id="errorMsg" style="color: red; font-size: 0.9rem; margin-top: 10px; display: none;">Incorrect password!</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-container" id="appContainer">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵</div>
+        <audio id="bgMusic" loop>
+            <source src="music.mp3" type="audio/mpeg">
+        </audio>
+
+        <!-- PAGE 1: Intro -->
+        <div class="slide active" id="slide1">
+            <h1>Hey You... ❤️</h1>
+            <div class="img-box intro-gif">
+                <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW5lenZyZHI5OXM2eW95b3h4b2JyeDkxc3BnYXCybXFycXhxcXhxcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Intro" onerror="this.src='https://media.giphy.com/media/l0HlQXlQ3nHyLMvte/giphy.gif'">
+            </div>
+            <p>I have something special to tell you...</p>
+            <button class="btn" onclick="nextSlide(2)">Read It ✨</button>
+        </div>
+
+        <!-- PAGE 2: Note (UPDATED TEXT) -->
+        <div class="slide" id="slide2">
+            <h2>A Note For You 💌</h2>
+            <div class="note-card">
+                <div class="pin">📌</div>
+                <p class="note-text">
+                    I know we only met a few months ago, but I never could have predicted how incredibly special you would become to me. I am so grateful you are in my life.<br><br>
+                    I know I can be difficult to understand sometimes, but it means the world to me that you try. Loving you feels effortless.<br><br>
+                    You bring me a comfort, warmth, and sense of home I never knew I was missing. With you, even the quiet moments feel magical.<br><br>
+                    I hope I never lose you. ❤️❤️❤️
+                </p>
+            </div>
+            <button class="btn" onclick="nextSlide(3)">See Us 💕</button>
+        </div>
+
+        <!-- PAGE 3: Collage -->
+        <div class="slide" id="slide3">
+            <h2>You In Every Universe 🌍</h2>
+            <div class="collage-wrapper">
+                <div class="photo-stack ps1"><img src="photo1.jpg" onerror="tryNext(this, 'photo1')" alt="Her"></div>
+                <div class="photo-stack ps2"><img src="photo2.jpg" onerror="tryNext(this, 'photo2')" alt="Her"></div>
+                <div class="photo-stack ps3"><img src="photo3.jpg" onerror="tryNext(this, 'photo3')" alt="Her"></div>
+                <div class="photo-stack ps4"><img src="photo4.jpg" onerror="tryNext(this, 'photo4')" alt="Her"></div>
+                <div class="photo-stack ps5"><img src="photo5.jpg" onerror="tryNext(this, 'photo5')" alt="Us"></div>
+            </div>
+            <p>And us in the center of it all. ❤️</p>
+            <button class="btn" onclick="nextSlide(4)">One Last Thing... 🎸</button>
+        </div>
+
+        <!-- PAGE 4: Final Interactive -->
+        <div class="slide" id="slide4">
+            <canvas id="confetti" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"></canvas>
+            <div id="questionScreen">
+                <h1 class="sparkle-text">Will You Be My Valentine, <span style="color: #ff1493;">Megha</span>?</h1>
+                <div class="img-box guitar-scene">
+                    <img src="guitar_scene.jpg" onerror="tryNext(this, 'guitar_scene')" alt="Guitar">
+                </div>
+                <p style="font-weight: bold; font-size: 1.25rem;">Choose Wisely... 🌹</p>
+                <div class="buttons-row">
+                    <button class="btn btn-yes" onclick="handleYes()">YES! I Will! 💖</button>
+                    <button class="btn btn-no" onclick="handleNo()">No...</button>
+                </div>
+            </div>
+            <div class="rejection-screen" id="rejectionScreen">
+                <p class="rejection-text">Not a Chance! 😤</p>
+                <img src="rejection_meme.jpg" alt="Angry Bubu" class="rejection-gif" onerror="tryNext(this, 'rejection_meme')">
+                <p style="font-size: 1.2rem; color: #ff1493; font-weight: 600;">Think Again! 🔫</p>
+                <button class="btn btn-try-again" onclick="tryAgain()">Okay Okay... Let Me Reconsider 😅</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hidden Form -->
+    <form id="emailForm" style="display: none;">
+        <input type="hidden" name="response" value="YES_VALENTINE">
+    </form>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        const PASSWORD = "123"; 
+        const EMAIL_ENDPOINT = ""; 
+
+        function checkPassword() {
+            const input = document.getElementById("passwordInput").value.trim();
+            if (input == PASSWORD) {
+                const overlay = document.getElementById("passwordOverlay");
+                overlay.style.opacity = "0";
+                setTimeout(() => {
+                    overlay.style.display = "none";
+                    document.getElementById("appContainer").style.opacity = "1";
+                    createFloatingHearts();
+                }, 500);
+            } else {
+                const err = document.getElementById("errorMsg");
+                err.style.display = "block";
+                err.classList.add('shake');
+                setTimeout(() => err.classList.remove('shake'), 500);
+            }
+        }
+        document.getElementById("passwordInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") { event.preventDefault(); document.getElementById("loginBtn").click(); }
+        });
+
+        function tryNext(img, baseName) {
+            const src = img.src;
+            if (src.endsWith(".jpg")) { img.src = baseName + ".jpeg"; }
+            else if (src.endsWith(".jpeg")) { img.src = baseName + ".JPG"; }
+            else if (src.endsWith(".JPG")) { img.src = baseName + ".png"; }
+            else if (src.endsWith(".png")) { 
+                if(baseName === 'guitar_scene') {
+                    img.src = 'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnd4NnF1c3A0cmF4b2Z5aXJzZnd4YnZ0aDlubWZ4Z3B4YnZ0aDlubSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/LpDmM2wSt6Hm4fGT03/giphy.gif';
+                } else if(baseName === 'rejection_meme') {
+                    img.src = 'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHJqZzVwNG9yNGJqZzVwNG9yNGJqZzVwNG9yNGJqZzVwNG9yNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/l41m4ODfe8PwHlsUU/giphy.gif';
+                } else {
+                    img.src = 'https://placehold.co/150x150?text=Photo';
+                }
+            }
+        }
+
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            const hearts = ['💕', '💖', '💗', '💝', '❤️'];
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart-float';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                container.appendChild(heart);
+                setTimeout(() => heart.remove(), 8000);
+            }, 2000);
+        }
+
+        let currentSlide = 1;
+        const totalSlides = 4;
+        let musicPlaying = false;
+        const bgMusic = document.getElementById('bgMusic');
+
+        function nextSlide(slideNum) {
+            document.getElementById('progressBar').style.width = `${(slideNum/totalSlides)*100}%`;
+            if (slideNum === 2 && !musicPlaying) toggleMusic();
+            document.getElementById(`slide${currentSlide}`).classList.remove('active');
+            document.getElementById(`slide${currentSlide}`).classList.add('prev');
+            const next = document.getElementById(`slide${slideNum}`);
+            next.classList.add('active');
+            next.classList.remove('prev');
+            currentSlide = slideNum;
+            if (slideNum === 3) setTimeout(animateCollage, 400);
+            if (slideNum === 4) setTimeout(() => launchConfetti(), 500);
+        }
+
+        function animateCollage() {
+            document.querySelectorAll('.photo-stack').forEach((p, i) => { setTimeout(() => p.classList.add('show'), i * 200); });
+        }
+
+        function handleYes() {
+            launchConfetti();
+            launchRoses();
+            if (EMAIL_ENDPOINT) sendEmail();
+            setTimeout(() => alert("Yay! Happy Valentine's Day, Megha! 💖😘✨"), 500);
+        }
+
+        function handleNo() {
+            document.getElementById('questionScreen').style.display = 'none';
+            document.getElementById('rejectionScreen').classList.add('show');
+        }
+
+        function tryAgain() {
+            document.getElementById('rejectionScreen').classList.remove('show');
+            document.getElementById('questionScreen').style.display = 'block';
+        }
+
+        function launchConfetti() {
+            const end = Date.now() + 3000;
+            (function frame() {
+                confetti({ particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff9eb8', '#ff758c'] });
+                confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff9eb8', '#ff758c'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        function launchRoses() {
+            const container = document.getElementById('floatingHearts');
+            for(let i=0; i<30; i++) {
+                setTimeout(() => {
+                    const rose = document.createElement('div');
+                    rose.textContent = '🌹';
+                    rose.style.position = 'fixed';
+                    rose.style.left = Math.random() * 100 + '%';
+                    rose.style.top = '-50px';
+                    rose.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                    rose.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                    container.appendChild(rose);
+                    setTimeout(() => rose.remove(), 5000);
+                }, i * 100);
+            }
+            const style = document.createElement('style');
+            style.innerHTML = `@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }`;
+            document.head.appendChild(style);
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play().catch(e => console.log("Audio error"));
+                document.getElementById('musicBtn').classList.add('playing');
+                musicPlaying = true;
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicBtn').classList.remove('playing');
+                musicPlaying = false;
+            }
+        }
+
+        function sendEmail() {
+            if (!EMAIL_ENDPOINT) return;
+            const formData = new FormData(document.getElementById('emailForm'));
+            fetch(EMAIL_ENDPOINT, { method: 'POST', body: formData }).catch(console.error);
+        }
+    </script>
+</body>
+</html>
